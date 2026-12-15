@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Send, Sun, Moon } from "lucide-react";
+import { Menu, X, Send, Sun, Moon, Snowflake } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useWinterTheme } from "@/context/winterThemeStore";
 
 const links = [
   { label: "About", id: "about" },
@@ -20,6 +21,7 @@ const Navbar = () => {
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();
+  const { isWinterMode, toggleWinterMode } = useWinterTheme();
   const currentTheme = resolvedTheme || theme;
 
   useEffect(() => {
@@ -141,7 +143,9 @@ const Navbar = () => {
       <div
         className={`w-full max-w-6xl flex items-center justify-between pointer-events-auto transition-all duration-500 rounded-2xl ${
           scrolled
-            ? "glass-strong px-5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] border border-border/80 backdrop-blur-xl bg-background/80"
+            ? `glass-strong px-5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] border ${
+                isWinterMode ? "border-cyan-500/30" : "border-border/80"
+              } backdrop-blur-xl bg-background/80`
             : "px-4 py-2.5 bg-transparent"
         }`}
       >
@@ -161,6 +165,17 @@ const Navbar = () => {
                 className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
             </div>
+            {mounted && isWinterMode && (
+              <svg
+                viewBox="0 0 36 28"
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-3.5 -right-1.5 w-6 h-5 rotate-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
+              >
+                <path d="M5 20 C7 9, 17 3, 29 8 C23 11, 21 15, 23 20 Z" fill="#dc2626" />
+                <circle cx="30.5" cy="9" r="3" fill="#ffffff" />
+                <rect x="3" y="18.5" width="22" height="5" rx="2.5" fill="#ffffff" />
+              </svg>
+            )}
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-zinc-950 animate-pulse" />
           </button>
 
@@ -200,7 +215,22 @@ const Navbar = () => {
         </div>
 
         {/* Action Buttons & Controls */}
-        <div className="flex items-center gap-2.5 pointer-events-auto">
+        <div className="flex items-center gap-2 pointer-events-auto">
+          {/* Winter / Holiday Theme Toggle */}
+          <button
+            onClick={toggleWinterMode}
+            className={`p-2 rounded-xl border transition-all duration-300 flex items-center justify-center cursor-pointer focus:outline-none ${
+              mounted && isWinterMode
+                ? "bg-cyan-500/15 text-cyan-400 border-cyan-500/40 shadow-[0_0_12px_rgba(34,211,238,0.25)] hover:bg-cyan-500/25"
+                : "bg-secondary/40 hover:bg-secondary/70 text-muted-foreground hover:text-foreground border-border/50"
+            }`}
+            title={isWinterMode ? "Disable Winter & Festive Mode" : "Enable Winter & Festive Mode"}
+            aria-label={isWinterMode ? "Disable Winter and Festive Mode" : "Enable Winter and Festive Mode"}
+            aria-pressed={mounted ? isWinterMode : true}
+          >
+            <Snowflake size={16} />
+          </button>
+
           {/* Theme Toggle Button */}
           <button
             onClick={() => setTheme(currentTheme === "dark" ? "light" : "dark")}

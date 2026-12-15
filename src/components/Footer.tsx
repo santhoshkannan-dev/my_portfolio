@@ -1,8 +1,10 @@
 import React from "react";
-import { Github, Linkedin, Mail, FileText, ArrowUp } from "lucide-react";
+import { Github, Linkedin, Mail, FileText, ArrowUp, Snowflake } from "lucide-react";
 import { TerminalRevealItem } from "./terminal";
+import { useWinterTheme } from "@/context/winterThemeStore";
 
 export const Footer: React.FC = () => {
+  const { isWinterMode } = useWinterTheme();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -67,7 +69,15 @@ export const Footer: React.FC = () => {
         {/* Bottom copyright row */}
         <TerminalRevealItem order={1}>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 text-[11px]">
-            <p>© {new Date().getFullYear()} Santhosh Kannan. All rights reserved.</p>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <p>© {new Date().getFullYear()} Santhosh Kannan. All rights reserved.</p>
+              {isWinterMode && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-mono text-[10px]">
+                  <Snowflake size={11} aria-hidden="true" />
+                  Season's Greetings
+                </span>
+              )}
+            </div>
             
             <button
               onClick={scrollToTop}

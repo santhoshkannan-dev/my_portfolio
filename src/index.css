@@ -249,3 +249,39 @@ body {
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }
+
+/* Subtle Winter & Holiday Theme Enhancements */
+@keyframes winterBulbTwinkle {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.88);
+  }
+}
+
+.winter-fairy-bulb {
+  animation: winterBulbTwinkle 2.8s ease-in-out infinite;
+}
+
+.winter-theme .winter-hero-frost {
+  box-shadow:
+    0 25px 80px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 0 rgba(165, 243, 252, 0.22),
+    0 0 36px -8px rgba(34, 211, 238, 0.14);
+}
+
+:root:not(.dark).winter-theme .winter-hero-frost {
+  box-shadow:
+    0 15px 40px rgba(8, 145, 178, 0.08),
+    inset 0 1px 0 0 rgba(34, 211, 238, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-fairy-bulb {
+    animation: none;
+    opacity: 0.8;
+  }
+}

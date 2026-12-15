@@ -1,13 +1,16 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Send, Download, ArrowUpRight, Github, Linkedin } from "lucide-react";
+import { Send, Download, ArrowUpRight, Github, Linkedin, Snowflake } from "lucide-react";
 import CodeDemo, { Code, CodeHeader, CodeBlock, ReactIcon } from "./CodeDemo";
 import Lanyard from "./Lanyard";
+import { useWinterTheme } from "@/context/winterThemeStore";
 
 // Re-export imports as required by user prompt
 export { Code, CodeHeader, CodeBlock, ReactIcon, CodeDemo };
 
 const HeroSection: React.FC = () => {
+  const { isWinterMode } = useWinterTheme();
+
   return (
     <section id="hero" className="relative w-full min-h-screen bg-transparent pt-20 pb-12 lg:pt-24 lg:pb-16 px-3 sm:px-6 lg:px-8 flex flex-col items-center justify-center overflow-hidden z-10 transition-colors duration-300">
       {/* React Bits Fine Dotted Background Pattern & Grid */}
@@ -18,7 +21,11 @@ const HeroSection: React.FC = () => {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-r from-purple-600/10 via-violet-500/10 to-cyan-500/5 blur-[160px] rounded-full pointer-events-none" />
 
       {/* Main Hero Card Container */}
-      <div className="relative w-full max-w-[1400px] mx-auto rounded-[24px] sm:rounded-[32px] dark:bg-gradient-to-b dark:from-[#101014]/80 dark:via-[#101014]/70 dark:to-[#050505]/80 bg-white/85 backdrop-blur-xl border dark:border-white/10 border-zinc-200/90 shadow-[0_15px_40px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_80px_rgba(0,0,0,0.9)] p-6 sm:p-10 lg:p-12 xl:p-14 overflow-hidden transition-colors duration-300">
+      <div
+        className={`relative w-full max-w-[1400px] mx-auto rounded-[24px] sm:rounded-[32px] dark:bg-gradient-to-b dark:from-[#101014]/80 dark:via-[#101014]/70 dark:to-[#050505]/80 bg-white/85 backdrop-blur-xl border ${
+          isWinterMode ? "border-cyan-500/25 winter-hero-frost" : "dark:border-white/10 border-zinc-200/90"
+        } shadow-[0_15px_40px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_80px_rgba(0,0,0,0.9)] p-6 sm:p-10 lg:p-12 xl:p-14 overflow-hidden transition-colors duration-300`}
+      >
         
         {/* Subtle Violet Ambient Radial Glow Inside Hero Card */}
         <div className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-violet-600/15 via-emerald-500/15 to-cyan-500/15 blur-[130px] rounded-full pointer-events-none z-0" />
@@ -37,7 +44,11 @@ const HeroSection: React.FC = () => {
             {/* Small Eyebrow Badge */}
             <div className="mb-4">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] sm:text-xs font-semibold uppercase tracking-[0.25em] backdrop-blur-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {isWinterMode ? (
+                  <Snowflake size={12} className="text-cyan-400 shrink-0" aria-hidden="true" />
+                ) : (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                )}
                 FULL STACK DEVELOPER • REACT & PYTHON
               </span>
             </div>
