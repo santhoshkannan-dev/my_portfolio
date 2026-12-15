@@ -46,7 +46,7 @@ const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 2048;
+const FACE_WIDTH = 1024;
 
 const FINISHES = {
   glossy: { roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, foil: 0, anisotropy: 0 },

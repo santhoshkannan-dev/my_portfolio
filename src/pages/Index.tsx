@@ -1,34 +1,53 @@
-import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import GlobalParticlesBackground from "@/components/GlobalParticlesBackground";
 import ScrollProgress from "@/components/ScrollProgress";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import TechStrip from "@/components/TechStrip";
-import CapabilitiesSection from "@/components/CapabilitiesSection";
-import EngineeringProcess from "@/components/EngineeringProcess";
-import ProjectsSection from "@/components/ProjectsSection";
-import VercelDeploymentsGallery from "@/components/VercelDeploymentsGallery";
-import SkillsSection from "@/components/SkillsSection";
 import AboutSection from "@/components/AboutSection";
 import SharedProfileCard from "@/components/SharedProfileCard";
-import ExperienceSection from "@/components/ExperienceSection";
-import ResumeCTA from "@/components/ResumeCTA";
-import ContactSection from "@/components/ContactSection";
-import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import LoadingScreen from "@/components/LoadingScreen";
 
+gsap.registerPlugin(ScrollTrigger);
+
+// Code-split below-the-fold sections so initial Hero & splash stay silky smooth
+const CapabilitiesSection = lazy(() => import("@/components/CapabilitiesSection"));
+const EngineeringProcess = lazy(() => import("@/components/EngineeringProcess"));
+const ProjectsSection = lazy(() => import("@/components/ProjectsSection"));
+const VercelDeploymentsGallery = lazy(() => import("@/components/VercelDeploymentsGallery"));
+const SkillsSection = lazy(() => import("@/components/SkillsSection"));
+const ExperienceSection = lazy(() => import("@/components/ExperienceSection"));
+const ResumeCTA = lazy(() => import("@/components/ResumeCTA"));
+const ContactSection = lazy(() => import("@/components/ContactSection"));
+const Footer = lazy(() => import("@/components/Footer"));
+
 const Index = () => {
   const [loading, setLoading] = useState(true);
+  const [mountContent, setMountContent] = useState(false);
+
+  // Yield first paint to LoadingScreen, then initialize Hero & WebGL behind splash
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setMountContent(true);
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleSplashFinished = useCallback(() => {
+    setLoading(false);
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+  }, []);
 
   return (
     <>
-      <AnimatePresence mode="wait">
-        {loading && <LoadingScreen onFinished={() => setLoading(false)} />}
-      </AnimatePresence>
+      {loading && <LoadingScreen onFinished={handleSplashFinished} />}
 
-      {!loading && (
+      {mountContent && (
         <SmoothScroll>
           <div className="min-h-screen bg-background text-foreground relative selection:bg-emerald-500 selection:text-black">
             <GlobalParticlesBackground />
@@ -47,33 +66,38 @@ const Index = () => {
               {/* Continuous Shared-Element Profile Card (Hero -> About) */}
               <SharedProfileCard />
 
-              {/* 4. Capabilities (What I Build) */}
-              <CapabilitiesSection />
+              {/* Below-the-fold lazy sections */}
+              <Suspense fallback={null}>
+                {/* 4. Capabilities (What I Build) */}
+                <CapabilitiesSection />
 
-              {/* 5. Engineering Approach (How I Build) */}
-              <EngineeringProcess />
+                {/* 5. Engineering Approach (How I Build) */}
+                <EngineeringProcess />
 
-              {/* 6. Featured Projects Case Studies */}
-              <ProjectsSection />
+                {/* 6. Featured Projects Case Studies */}
+                <ProjectsSection />
 
-              {/* 7. Vercel Cloud Deployments & 3D Interactive Lab */}
-              <VercelDeploymentsGallery />
+                {/* 7. Vercel Cloud Deployments & 3D Interactive Lab */}
+                <VercelDeploymentsGallery />
 
-              {/* 8. Technology Stack Grid */}
-              <SkillsSection />
+                {/* 8. Technology Stack Grid */}
+                <SkillsSection />
 
-              {/* 9. Journey & Career Timeline */}
-              <ExperienceSection />
+                {/* 9. Journey & Career Timeline */}
+                <ExperienceSection />
 
-              {/* 10. Resume Banner CTA */}
-              <ResumeCTA />
+                {/* 10. Resume Banner CTA */}
+                <ResumeCTA />
 
-              {/* 11. Contact Form Section */}
-              <ContactSection />
+                {/* 11. Contact Form Section */}
+                <ContactSection />
+              </Suspense>
             </main>
 
             {/* 12. Corporate Footer */}
-            <Footer />
+            <Suspense fallback={null}>
+              <Footer />
+            </Suspense>
           </div>
         </SmoothScroll>
       )}

@@ -10,7 +10,7 @@ interface LoadingScreenProps {
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     onFinished,
     onComplete,
-    duration = 4200,
+    duration = 3200,
 }) => {
     const [count, setCount] = useState<number>(0);
     const [fillPercent, setFillPercent] = useState<number>(0);
@@ -18,8 +18,13 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     const [isCompleting, setIsCompleting] = useState<boolean>(false);
     const [isRevealed, setIsRevealed] = useState<boolean>(false);
     const [isFadeIn, setIsFadeIn] = useState<boolean>(false);
+    const [isExiting, setIsExiting] = useState<boolean>(false);
 
     const animationIdRef = useRef<number | null>(null);
+    const onFinishedRef = useRef(onFinished);
+    const onCompleteRef = useRef(onComplete);
+    onFinishedRef.current = onFinished;
+    onCompleteRef.current = onComplete;
 
     useEffect(() => {
         let currentProgress = 0;
@@ -85,20 +90,25 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
             // 1. Expand circular iris reveal
             const t1 = setTimeout(() => {
                 setIsRevealed(true);
-            }, 200);
+            }, 120);
 
             // 2. Fade in "SANTHOSH KANNAN"
             const t2 = setTimeout(() => {
                 setIsFadeIn(true);
-            }, 550);
+            }, 420);
 
-            // 3. Complete preloader and hand off to main portfolio
+            // 3. Cross-fade out splash directly into already-rendered Hero
             const t3 = setTimeout(() => {
-                if (onComplete) onComplete();
-                if (onFinished) onFinished();
-            }, 1650);
+                setIsExiting(true);
+            }, 1350);
 
-            timeouts.push(t1, t2, t3);
+            // 4. Unmount overlay cleanly after fade completes
+            const t4 = setTimeout(() => {
+                if (onCompleteRef.current) onCompleteRef.current();
+                if (onFinishedRef.current) onFinishedRef.current();
+            }, 1800);
+
+            timeouts.push(t1, t2, t3, t4);
         };
 
         // Start animation loop
@@ -109,14 +119,14 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
             if (animationIdRef.current) cancelAnimationFrame(animationIdRef.current);
             timeouts.forEach(clearTimeout);
         };
-    }, [duration, onComplete, onFinished]);
+    }, [duration]);
 
     return (
         <>
-            {/* 1. Preloader Overlay */}
+            {/* 1. Preloader Overlay (hidden once white page takes over so exit reveals Hero cleanly) */}
             <div
                 id="km-preloader"
-                className={`km-preloader ${isCompleting ? 'km-completing' : ''}`}
+                className={`km-preloader ${isCompleting ? 'km-completing' : ''} ${isRevealed ? 'km-preloader-hidden' : ''}`}
                 role="progressbar"
                 aria-label="Loading"
                 aria-valuenow={count}
@@ -166,17 +176,18 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
             </div>
 
             {/* 2. Revealed White Page (Circular Iris Reveal with SANTHOSH KANNAN) */}
-            <main
+            <div
                 id="white-page"
-                className={`km-white-page ${isRevealed ? 'km-reveal' : ''}`}
+                className={`km-white-page ${isRevealed ? 'km-reveal' : ''} ${isExiting ? 'km-exit' : ''}`}
+                aria-hidden="true"
             >
-                <h1 className={`km-greeting ${isFadeIn ? 'km-fade-in' : ''}`}>
+                <div className={`km-greeting ${isFadeIn ? 'km-fade-in' : ''}`}>
                     SANTHOSH KANNAN
-                </h1>
-                <div className={`km-subgreeting ${isFadeIn ? 'km-fade-in' : ''}`}>
-                    SOFTWARE DEVELOPER // FULL STACK
                 </div>
-            </main>
+                <div className={`km-subgreeting ${isFadeIn ? 'km-fade-in' : ''}`}>
+                    FULL STACK DEVELOPER // REACT & PYTHON
+                </div>
+            </div>
         </>
     );
 };
